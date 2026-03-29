@@ -1,0 +1,56 @@
+--// FIX LAG + KEEP MAP + REMOVE SKILL + FOV 60
+
+local Lighting = game:GetService("Lighting")
+local Terrain = workspace:FindFirstChildOfClass("Terrain")
+
+-- Tắt hiệu ứng ánh sáng
+Lighting.GlobalShadows = false
+Lighting.FogEnd = 9e9
+Lighting.Brightness = 1
+
+for _, v in pairs(Lighting:GetDescendants()) do
+    if v:IsA("PostEffect") then
+        v:Destroy()
+    end
+end
+
+-- XÓA BIỂN (giữ map)
+if Terrain then
+    Terrain.WaterWaveSize = 0
+    Terrain.WaterWaveSpeed = 0
+    Terrain.WaterReflectance = 0
+    Terrain.WaterTransparency = 1
+end
+
+-- Hàm xoá skill
+local function removeSkill(v)
+    if v:IsA("ParticleEmitter") or v:IsA("Trail") or v:IsA("Beam") then
+        v:Destroy()
+    end
+    
+    if v:IsA("Explosion") or v:IsA("Fire") or v:IsA("Smoke") then
+        v:Destroy()
+    end
+    
+    if v:IsA("Highlight") then v:Destroy() end
+    
+    if v:IsA("PointLight") or v:IsA("SpotLight") or v:IsA("SurfaceLight") then
+        v:Destroy()
+    end
+end
+
+-- Xoá lần đầu
+for _, v in pairs(workspace:GetDescendants()) do
+    removeSkill(v)
+end
+
+-- Bắt skill mới
+workspace.DescendantAdded:Connect(function(v)
+    removeSkill(v)
+end)
+
+-- Render thấp
+settings().Rendering.QualityLevel = Enum.QualityLevel.Level01
+
+-- 🎯 FOV 60 (đã chỉnh)
+workspace.CurrentCamera.FieldOfView = 60
